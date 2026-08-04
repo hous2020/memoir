@@ -9,6 +9,7 @@ protobuf
 fastapi
 uvicorn
 python-multipart
+slowapi
 beautifulsoup4
 requests
 pypdf
