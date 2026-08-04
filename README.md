@@ -96,11 +96,76 @@ dates, noms propres absents de la source) et calque la ponctuation française.
 
 ---
 
+## ⚠️ Préparation du modèle (obligatoire avant tout lancement)
+
+L'application **ne fonctionne pas sans modèle dans `models/`**. Le dossier
+`models/` est exclu de Git et de l'image Docker : vous devez **récupérer BARThez
+depuis Hugging Face** puis, idéalement, **le fine-tuner**, avant de lancer le
+service.
+
+> En résumé : sans `models/` → l'API ne trouve aucun poids et échoue au démarrage.
+> Avec le **modèle de base seul**, le service démarre mais les résumés sont bruts.
+> Avec un **modèle fine-tuné**, les résumés sont beaucoup plus pertinents.
+
+### Étape 1 — Récupérer le modèle BARThez officiel depuis Hugging Face
+
+Le modèle de base est publié sous `moussaKam/barthez`.
+
+**Option A — script fourni** (télécharge aussi le dataset MLSUM-FR pour l'étape 2) :
+
+```bash
+pip install -r requirements.txt
+python scripts/download_assets.py
+# → crée models/barthez/ (poids de base) + data/mlsum_parquet/ + data/mlsum/
+```
+
+**Option B — téléchargement direct uniquement** :
+
+```bash
+python -c "from huggingface_hub import snapshot_download; snapshot_download(repo_id='moussaKam/barthez', local_dir='models/barthez')"
+```
+
+### Étape 2 — Fine-tuner BARThez sur des corpus français (recommandé)
+
+Avec le dataset téléchargé, lancez le fine-tuning (GPU vivement recommandé ;
+l'entraînement prend plusieurs heures sur CPU) :
+
+```bash
+# Déjà fait à l'étape 1 : pip install -r requirements.txt
+python scripts/fine_tune.py
+```
+
+Par défaut le modèle fine-tuné est enregistré dans **`models/barthez-finetuned`**
+(`model.safetensors`, `config.json`, tokenizer et configuration de génération).
+Variables utiles : `NUM_EPOCHS`, `TRAIN_SAMPLES`, `EVAL_SAMPLES`,
+`EXTRA_DATASETS` (voir section Fine-tuning ci-dessous).
+
+### Étape 3 — (optionnel) Privilégier votre fine-tuning
+
+Au démarrage, l'API sélectionne automatiquement, dans cet ordre :
+`barthez-finetuned-v2` → `barthez-finetuned` → `barthez` (le premier dossier
+contenant des poids valides). Si vous voulez que le service utilise **votre**
+modèle en priorité :
+
+```bash
+# Copier votre fine-tuning en tant que version prioritaire "v2"
+cp -r models/barthez-finetuned models/barthez-finetuned-v2
+```
+
+### Vérification
+
+```bash
+# Après installation des dépendances : le modèle se charge puis répond sur /health
+curl http://localhost:8000/health
+# → {"status":"ok","device":"cpu","model":"/app/models/barthez-finetuned-v2"}
+```
+
+Une fois le modèle en place et testé, vous pouvez lancer l'application :
+
 ## Démarrage rapide avec Docker
 
 ```bash
-# 1. Placer les modèles (hors git) dans ./models/, ex. :
-#    models/barthez-finetuned-v2/{model.safetensors, config.json, tokenizer.json, ...}
+# 1. Vérifier que ./models/ contient bien un modèle valide (voir section ci-dessus)
 
 # 2. Construire et lancer les deux services
 docker compose up --build -d
