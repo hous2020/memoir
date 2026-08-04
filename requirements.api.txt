@@ -1,0 +1,15 @@
+# Dépendances de l'API de production uniquement (image Docker allégée).
+# Les bibliothèques d'entraînement/évaluation (datasets, evaluate, rouge_score,
+# bert_score, accelerate) restent dans requirements.txt.
+torch
+tokenizers==0.15.2
+transformers==4.35.2
+sentencepiece
+protobuf
+fastapi
+uvicorn
+python-multipart
+beautifulsoup4
+requests
+pypdf
+python-docx

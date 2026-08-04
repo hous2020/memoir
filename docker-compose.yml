@@ -1,0 +1,44 @@
+services:
+
+  # ── API FastAPI + BARThez ─────────────────────────────────────────────────
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    container_name: synthex-api
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    volumes:
+      # Le modèle est monté depuis l'hôte pour éviter une image trop lourde
+      - ./models:/app/models:ro
+    environment:
+      # Autoriser le frontend Docker + le navigateur en local
+      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-http://localhost:3000,http://frontend:3000,http://172.232.21.20:3000}
+    healthcheck:
+      # wget est disponible dans python:3.10-slim (contrairement à curl)
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+
+  # ── Interface web Next.js ─────────────────────────────────────────────────
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+      args:
+        # URL de l'API vue par le navigateur de l'utilisateur
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://172.232.21.20:8000}
+    container_name: synthex-frontend
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      - NODE_ENV=production
+      # URL de l'API vue par le serveur Next.js depuis le réseau interne Docker
+      - BACKEND_URL=http://api:8000

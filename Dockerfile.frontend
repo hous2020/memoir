@@ -1,0 +1,37 @@
+# ── Étape 1 : build ────────────────────────────────────────────────────────
+FROM node:20-alpine AS builder
+
+WORKDIR /app
+
+# Copier les fichiers de dépendances en premier (cache Docker optimal).
+# Le lockfile garantit des versions identiques entre les builds.
+COPY frontend/article-summarization-main/package.json frontend/article-summarization-main/package-lock.json ./
+
+# Installer avec npm (compatible Node.js 20 sans configuration supplémentaire)
+RUN npm install --legacy-peer-deps
+
+# Copier le reste du code source
+COPY frontend/article-summarization-main/ .
+
+# URL de l'API côté navigateur (modifiable au build via --build-arg)
+ARG NEXT_PUBLIC_API_URL=http://localhost:8000
+ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
+
+# Construire l'application Next.js (mode standalone activé dans next.config.mjs)
+RUN npm run build
+
+# ── Étape 2 : image de production légère ───────────────────────────────────
+FROM node:20-alpine AS runner
+
+WORKDIR /app
+
+ENV NODE_ENV=production
+
+# Copier uniquement ce qui est nécessaire au runtime
+COPY --from=builder /app/public ./public
+COPY --from=builder /app/.next/standalone ./
+COPY --from=builder /app/.next/static ./.next/static
+
+EXPOSE 3000
+
+CMD ["node", "server.js"]

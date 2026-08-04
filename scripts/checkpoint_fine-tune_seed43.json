@@ -1,0 +1,15 @@
+{
+  "seeds_completed": [
+    43
+  ],
+  "per_seed": [
+    {
+      "seed": 43,
+      "rouge1": 0.29485391197825,
+      "rouge2": 0.13215301859357803,
+      "rougeL": 0.22674713177814612,
+      "bertscore_f1": null,
+      "extractiveness": 0.07163200701214888
+    }
+  ]
+}

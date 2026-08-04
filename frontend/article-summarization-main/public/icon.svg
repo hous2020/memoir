@@ -1,0 +1,18 @@
+<svg width="180" height="180" viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <style>
+    @media (prefers-color-scheme: light) {
+      .background { fill: black; }
+      .foreground { fill: white; }
+    }
+    @media (prefers-color-scheme: dark) {
+      .background { fill: white; }
+      .foreground { fill: black; }
+    }
+  </style>
+  <rect class="background" width="180" height="180" rx="37" />
+  <path class="foreground" d="M56 40H112L132 60V134C132 141.18 126.18 147 119 147H56C48.82 147 43 141.18 43 134V53C43 45.82 48.82 40 56 40Z" />
+  <path class="background" d="M112 40V60H132L112 40Z" />
+  <rect class="background" x="58" y="82" width="64" height="8" rx="4" />
+  <rect class="background" x="58" y="100" width="54" height="8" rx="4" />
+  <rect class="background" x="58" y="118" width="44" height="8" rx="4" />
+</svg>

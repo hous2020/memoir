@@ -1,0 +1,30 @@
+# Exclure du contexte de build Docker tout ce qui n'est pas copié dans les images.
+# Sans ce fichier, docker build transfère ~13 Go (data/ + models/) au démon Docker.
+
+# Données et modèles (montés en volume à l'exécution, jamais copiés au build)
+data/
+models/
+
+# Mémoire LaTeX, notebooks, logs, scripts d'entraînement
+memoire/
+*.ipynb
+*.log
+*.ps1
+scripts/
+
+# Git et configuration locale
+.git/
+.gitignore
+.claude/
+AGENTS.md
+CLAUDE.md
+
+# Node.js : node_modules est reconstruit dans l'image
+frontend/article-summarization-main/node_modules/
+frontend/article-summarization-main/.next/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
