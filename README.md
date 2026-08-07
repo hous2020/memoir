@@ -100,57 +100,69 @@ dates, noms propres absents de la source) et calque la ponctuation française.
 
 L'application **ne fonctionne pas sans modèle dans `models/`**. Le dossier
 `models/` est exclu de Git et de l'image Docker : vous devez **récupérer BARThez
-depuis Hugging Face** puis, idéalement, **le fine-tuner**, avant de lancer le
-service.
+depuis Hugging Face** puis, idéalement, **le fine-tuner** (ou télécharger
+directement notre version fine-tunée), avant de lancer le service.
 
 > En résumé : sans `models/` → l'API ne trouve aucun poids et échoue au démarrage.
 > Avec le **modèle de base seul**, le service démarre mais les résumés sont bruts.
 > Avec un **modèle fine-tuné**, les résumés sont beaucoup plus pertinents.
 
-### Étape 1 — Récupérer le modèle BARThez officiel depuis Hugging Face
+### Option A — Télécharger le modèle fine-tuné prêt à l'emploi (recommandé)
 
-Le modèle de base est publié sous `moussaKam/barthez`.
+Le modèle fine-tuné est hébergé sur Hugging Face Hub :
+- 🤗 [erichogging/barthez-finetuned-v2-synthex](https://huggingface.co/erichogging/barthez-finetuned-v2-synthex) — **v2 (recommandé)**
+- 🤗 [erichogging/barthez-finetuned-synthex](https://huggingface.co/erichogging/barthez-finetuned-synthex) — v1
 
-**Option A — script fourni** (télécharge aussi le dataset MLSUM-FR pour l'étape 2) :
+**Script fourni** (télécharge le modèle fine-tuné + le modèle de base + les datasets) :
 
 ```bash
 pip install -r requirements.txt
 python scripts/download_assets.py
+# → crée models/barthez/ + models/barthez-finetuned-v2/ + data/
+```
+
+**Téléchargement direct du modèle fine-tuné uniquement** :
+
+```bash
+python -c "from huggingface_hub import snapshot_download; snapshot_download(repo_id='erichogging/barthez-finetuned-v2-synthex', local_dir='models/barthez-finetuned-v2')"
+```
+
+### Option B — Récupérer le modèle de base et fine-tuner vous-même
+
+#### Étape 1 — Récupérer le modèle BARThez officiel depuis Hugging Face
+
+Le modèle de base est publié sous `moussaKam/barthez`.
+
+```bash
+pip install -r requirements.txt
+python scripts/download_assets.py --skip-finetuned
 # → crée models/barthez/ (poids de base) + data/mlsum_parquet/ + data/mlsum/
 ```
 
-**Option B — téléchargement direct uniquement** :
+Ou téléchargement direct :
 
 ```bash
 python -c "from huggingface_hub import snapshot_download; snapshot_download(repo_id='moussaKam/barthez', local_dir='models/barthez')"
 ```
 
-### Étape 2 — Fine-tuner BARThez sur des corpus français (recommandé)
+#### Étape 2 — Fine-tuner BARThez sur des corpus français
 
 Avec le dataset téléchargé, lancez le fine-tuning (GPU vivement recommandé ;
 l'entraînement prend plusieurs heures sur CPU) :
 
 ```bash
-# Déjà fait à l'étape 1 : pip install -r requirements.txt
 python scripts/fine_tune.py
 ```
 
-Par défaut le modèle fine-tuné est enregistré dans **`models/barthez-finetuned`**
-(`model.safetensors`, `config.json`, tokenizer et configuration de génération).
-Variables utiles : `NUM_EPOCHS`, `TRAIN_SAMPLES`, `EVAL_SAMPLES`,
-`EXTRA_DATASETS` (voir section Fine-tuning ci-dessous).
-
-### Étape 3 — (optionnel) Privilégier votre fine-tuning
+Le modèle fine-tuné est enregistré directement dans **`models/barthez-finetuned-v2`**
+(`model.safetensors`, `config.json`, tokenizer et configuration de génération),
+le dossier **prioritaire** de l'API. Variables utiles : `NUM_EPOCHS`,
+`TRAIN_SAMPLES`, `EVAL_SAMPLES`, `EXTRA_DATASETS` (voir section Fine-tuning
+ci-dessous).
 
 Au démarrage, l'API sélectionne automatiquement, dans cet ordre :
 `barthez-finetuned-v2` → `barthez-finetuned` → `barthez` (le premier dossier
-contenant des poids valides). Si vous voulez que le service utilise **votre**
-modèle en priorité :
-
-```bash
-# Copier votre fine-tuning en tant que version prioritaire "v2"
-cp -r models/barthez-finetuned models/barthez-finetuned-v2
-```
+contenant des poids valides).
 
 ### Vérification
 

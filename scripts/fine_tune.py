@@ -268,7 +268,7 @@ def fine_tune():
         else "moussaKam/barthez"
     )
     MODEL_PATH         = os.environ.get("MODEL_PATH", _default_model)
-    OUTPUT_DIR         = os.environ.get("OUTPUT_DIR",         "./models/barthez-finetuned")
+    OUTPUT_DIR         = os.environ.get("OUTPUT_DIR",         "./models/barthez-finetuned-v2")
     TRAIN_SAMPLES      = int(os.environ.get("TRAIN_SAMPLES",  "0"))
     EVAL_SAMPLES       = int(os.environ.get("EVAL_SAMPLES",   "2000"))
     NUM_EPOCHS         = float(os.environ.get("NUM_EPOCHS",   "2"))
