@@ -8,7 +8,7 @@ import re
 import socket
 import unicodedata
 from contextlib import asynccontextmanager
-from urllib.parse import urlparse
+from urllib.parse import urljoin, urlparse
 
 import torch
 from fastapi import FastAPI, HTTPException, UploadFile, File
@@ -27,6 +27,7 @@ logger = logging.getLogger("synthex")
 
 MAX_UPLOAD_BYTES   = 10 * 1024 * 1024   # 10 Mo par fichier uploadé
 MAX_DOWNLOAD_BYTES = 5 * 1024 * 1024    # 5 Mo par page web extraite
+MAX_REDIRECTIONS   = 5                  # nb max de redirections suivies par /extract-url
 MAX_INPUT_CHARS    = 200_000            # taille max du texte soumis à /summarize
 MAX_NEW_TOKENS_CAP = 256                # borne dure sur la longueur du résumé (en nouveaux tokens)
 MODEL_INPUT_TOKENS = 1024               # nb de tokens réellement vus par BARThez (au-delà : tronqué)
@@ -414,23 +415,53 @@ def _verifier_hote_public(hostname: str) -> None:
         raise HTTPException(status_code=400, detail="Nom de domaine introuvable.")
     for info in infos:
         ip = ipaddress.ip_address(info[4][0])
-        if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved:
+        # Une IPv4 encapsulée dans une IPv6 (::ffff:127.0.0.1) est jugée sur l'IPv4
+        ip = getattr(ip, "ipv4_mapped", None) or ip
+        # is_global exclut les plages privées, loopback, link-local, réservées et 100.64.0.0/10
+        if not ip.is_global or ip.is_multicast:
             raise HTTPException(
                 status_code=400,
                 detail="Cette URL pointe vers une adresse interne et ne peut pas être traitée.",
             )
 
 
+def _verifier_url(url: str) -> None:
+    """Contrôle une URL avant toute requête : schéma, liste blanche, adresse publique."""
+    try:
+        parsed = urlparse(url)
+        hostname = parsed.hostname
+    except ValueError:
+        raise HTTPException(status_code=400, detail="URL invalide.")
+    if parsed.scheme not in ("http", "https"):
+        raise HTTPException(status_code=400, detail="Seules les URLs http:// et https:// sont acceptées.")
+    if not hostname:
+        raise HTTPException(status_code=400, detail="URL invalide.")
+    if ALLOWED_DOMAINS and hostname.lower() not in ALLOWED_DOMAINS:
+        raise HTTPException(status_code=403, detail="Ce domaine n'est pas autorisé pour l'extraction.")
+    _verifier_hote_public(hostname)
+
+
 def _telecharger_page(url: str, headers: dict) -> bytes:
-    """Télécharge une page en streaming avec un plafond de taille strict."""
-    with requests.get(url, headers=headers, timeout=(5, 15), stream=True) as r:
-        r.raise_for_status()
-        contenu = b""
-        for chunk in r.iter_content(chunk_size=65536):
-            contenu += chunk
-            if len(contenu) > MAX_DOWNLOAD_BYTES:
-                break
-        return contenu
+    """Télécharge une page en streaming avec un plafond de taille strict.
+
+    Les redirections sont suivies à la main : chaque nouvelle adresse passe les
+    mêmes contrôles que la première, sinon un site public pourrait renvoyer
+    l'API vers une adresse interne (SSRF par redirection)."""
+    for _ in range(MAX_REDIRECTIONS + 1):
+        _verifier_url(url)
+        with requests.get(url, headers=headers, timeout=(5, 15), stream=True,
+                          allow_redirects=False) as r:
+            if r.is_redirect:
+                url = urljoin(url, r.headers["location"])
+                continue
+            r.raise_for_status()
+            contenu = b""
+            for chunk in r.iter_content(chunk_size=65536):
+                contenu += chunk
+                if len(contenu) > MAX_DOWNLOAD_BYTES:
+                    break
+            return contenu
+    raise HTTPException(status_code=400, detail="Trop de redirections.")
 
 
 @app.post("/extract-url")
@@ -438,16 +469,6 @@ def _telecharger_page(url: str, headers: dict) -> bytes:
 async def extract_url(request_model: UrlRequest, request: Request):
     if not request_model.url.strip():
         raise HTTPException(status_code=400, detail="L'URL est vide.")
-    parsed = urlparse(request_model.url)
-    if parsed.scheme not in ("http", "https"):
-        raise HTTPException(status_code=400, detail="Seules les URLs http:// et https:// sont acceptées.")
-    if not parsed.hostname:
-        raise HTTPException(status_code=400, detail="URL invalide.")
-    
-    if ALLOWED_DOMAINS and parsed.hostname.lower() not in ALLOWED_DOMAINS:
-        raise HTTPException(status_code=403, detail="Ce domaine n'est pas autorisé pour l'extraction.")
-        
-    _verifier_hote_public(parsed.hostname)
     try:
         ua = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36"
         headers = {"User-Agent": ua}
