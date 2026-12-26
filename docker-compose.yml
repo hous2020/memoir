@@ -14,7 +14,7 @@ services:
       - ./models:/app/models:ro
     environment:
       # Autoriser le frontend Docker + le navigateur en local
-      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-http://localhost:3000,http://frontend:3000,http://172.232.21.20:3000}
+      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-http://localhost:3000,http://frontend:3000,XXXXX}
     healthcheck:
       # wget est disponible dans python:3.10-slim (contrairement à curl)
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
