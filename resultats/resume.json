@@ -1,0 +1,248 @@
+{
+  "essai": false,
+  "versions": {
+    "python": "3.13.16",
+    "torch": "2.11.0+cu130",
+    "transformers": "4.57.3",
+    "datasets": "4.8.5",
+    "materiel": "Tesla T4"
+  },
+  "modele": [
+    "erichogging/barthez-finetuned-v2-synthex",
+    "5bc3d165136eb022a8983f0a78ae7c6d2eed3f3c"
+  ],
+  "bertscore": "bert-base-multilingual-cased",
+  "ratio": 0.3,
+  "taille": 1000,
+  "articles_distincts": 2827,
+  "resumes_modifies_par_le_filtre": 88,
+  "articles_au_plafond_256": 805,
+  "articles_tronques_a_1024": 576,
+  "articles_refuses_par_l_api": 0,
+  "secondes_medianes": {
+    "memoire": 0.418,
+    "application": 1.091
+  },
+  "v1_v2": {
+    "resumes_identiques": 695,
+    "sur": 1000,
+    "ecart_moyen_v2_moins_v1": {
+      "rouge1": 0.00118,
+      "rouge2": 0.00219,
+      "rougeL": 0.00212,
+      "bertscore": 0.00094
+    }
+  },
+  "par_tirage": {
+    "BARThez v2 (mémoire)": {
+      "42": {
+        "rouge1": 0.29972,
+        "rouge2": 0.13568,
+        "rougeL": 0.22942,
+        "rouge1_fr": 0.29313,
+        "rouge2_fr": 0.12938,
+        "rougeL_fr": 0.22743,
+        "extractivite": 0.79243,
+        "mots": 27.6,
+        "bertscore": 0.71999
+      },
+      "43": {
+        "rouge1": 0.29601,
+        "rouge2": 0.13359,
+        "rougeL": 0.22881,
+        "rouge1_fr": 0.29227,
+        "rouge2_fr": 0.12793,
+        "rougeL_fr": 0.22801,
+        "extractivite": 0.78877,
+        "mots": 27.547,
+        "bertscore": 0.71987
+      },
+      "44": {
+        "rouge1": 0.3065,
+        "rouge2": 0.14361,
+        "rougeL": 0.23666,
+        "rouge1_fr": 0.29888,
+        "rouge2_fr": 0.13901,
+        "rougeL_fr": 0.23424,
+        "extractivite": 0.78893,
+        "mots": 27.056,
+        "bertscore": 0.72383
+      }
+    },
+    "BARThez v2 (application)": {
+      "42": {
+        "rouge1": 0.25818,
+        "rouge2": 0.10751,
+        "rougeL": 0.17703,
+        "rouge1_fr": 0.25131,
+        "rouge2_fr": 0.10185,
+        "rougeL_fr": 0.17491,
+        "extractivite": 0.8167,
+        "mots": 81.556,
+        "bertscore": 0.69945
+      },
+      "43": {
+        "rouge1": 0.25411,
+        "rouge2": 0.10485,
+        "rougeL": 0.17443,
+        "rouge1_fr": 0.24829,
+        "rouge2_fr": 0.09978,
+        "rougeL_fr": 0.17287,
+        "extractivite": 0.81685,
+        "mots": 81.942,
+        "bertscore": 0.69813
+      },
+      "44": {
+        "rouge1": 0.25778,
+        "rouge2": 0.10575,
+        "rougeL": 0.17501,
+        "rouge1_fr": 0.25055,
+        "rouge2_fr": 0.10112,
+        "rougeL_fr": 0.17349,
+        "extractivite": 0.82514,
+        "mots": 81.225,
+        "bertscore": 0.69918
+      }
+    },
+    "BARThez v2 (application sans filtre)": {
+      "42": {
+        "rouge1": 0.25799,
+        "rouge2": 0.10756,
+        "rougeL": 0.1769,
+        "rouge1_fr": 0.25117,
+        "rouge2_fr": 0.10189,
+        "rougeL_fr": 0.17477,
+        "extractivite": 0.81532,
+        "mots": 81.97,
+        "bertscore": 0.69954
+      },
+      "43": {
+        "rouge1": 0.25419,
+        "rouge2": 0.10488,
+        "rougeL": 0.17433,
+        "rouge1_fr": 0.24835,
+        "rouge2_fr": 0.09981,
+        "rougeL_fr": 0.17271,
+        "extractivite": 0.81555,
+        "mots": 82.366,
+        "bertscore": 0.6981
+      },
+      "44": {
+        "rouge1": 0.25847,
+        "rouge2": 0.10718,
+        "rougeL": 0.17618,
+        "rouge1_fr": 0.25123,
+        "rouge2_fr": 0.10254,
+        "rougeL_fr": 0.17469,
+        "extractivite": 0.82328,
+        "mots": 81.594,
+        "bertscore": 0.69978
+      }
+    },
+    "TextRank": {
+      "42": {
+        "rouge1": 0.16807,
+        "rouge2": 0.05702,
+        "rougeL": 0.11336,
+        "rouge1_fr": 0.16169,
+        "rouge2_fr": 0.05315,
+        "rougeL_fr": 0.1115,
+        "extractivite": 0.97199,
+        "mots": 185.201,
+        "bertscore": 0.66294
+      },
+      "43": {
+        "rouge1": 0.16901,
+        "rouge2": 0.06211,
+        "rougeL": 0.11617,
+        "rouge1_fr": 0.16394,
+        "rouge2_fr": 0.05833,
+        "rougeL_fr": 0.11466,
+        "extractivite": 0.97117,
+        "mots": 193.521,
+        "bertscore": 0.66497
+      },
+      "44": {
+        "rouge1": 0.17051,
+        "rouge2": 0.05935,
+        "rougeL": 0.11542,
+        "rouge1_fr": 0.16391,
+        "rouge2_fr": 0.05525,
+        "rougeL_fr": 0.11313,
+        "extractivite": 0.97219,
+        "mots": 181.073,
+        "bertscore": 0.66412
+      }
+    },
+    "Lead-3": {
+      "42": {
+        "rouge1": 0.23606,
+        "rouge2": 0.09033,
+        "rougeL": 0.16287,
+        "rouge1_fr": 0.22884,
+        "rouge2_fr": 0.08404,
+        "rougeL_fr": 0.16047,
+        "extractivite": 0.99922,
+        "mots": 73.087,
+        "bertscore": 0.67964
+      },
+      "43": {
+        "rouge1": 0.23915,
+        "rouge2": 0.09441,
+        "rougeL": 0.16665,
+        "rouge1_fr": 0.23358,
+        "rouge2_fr": 0.08888,
+        "rougeL_fr": 0.16477,
+        "extractivite": 0.99965,
+        "mots": 73.815,
+        "bertscore": 0.68187
+      },
+      "44": {
+        "rouge1": 0.2432,
+        "rouge2": 0.0962,
+        "rougeL": 0.16813,
+        "rouge1_fr": 0.23564,
+        "rouge2_fr": 0.09026,
+        "rougeL_fr": 0.16431,
+        "extractivite": 0.99928,
+        "mots": 76.07,
+        "bertscore": 0.68342
+      }
+    },
+    "Lead-3 (vraies phrases)": {
+      "42": {
+        "rouge1": 0.23769,
+        "rouge2": 0.09021,
+        "rougeL": 0.16344,
+        "rouge1_fr": 0.23077,
+        "rouge2_fr": 0.08409,
+        "rougeL_fr": 0.16136,
+        "extractivite": 1.0,
+        "mots": 71.102,
+        "bertscore": 0.67953
+      },
+      "43": {
+        "rouge1": 0.24244,
+        "rouge2": 0.09541,
+        "rougeL": 0.16927,
+        "rouge1_fr": 0.23675,
+        "rouge2_fr": 0.08987,
+        "rougeL_fr": 0.16716,
+        "extractivite": 1.0,
+        "mots": 71.367,
+        "bertscore": 0.68231
+      },
+      "44": {
+        "rouge1": 0.24375,
+        "rouge2": 0.09502,
+        "rougeL": 0.16798,
+        "rouge1_fr": 0.23587,
+        "rouge2_fr": 0.0891,
+        "rougeL_fr": 0.16416,
+        "extractivite": 1.0,
+        "mots": 74.055,
+        "bertscore": 0.68291
+      }
+    }
+  }
+}
